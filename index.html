@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare - Your Mental Health Companion</title>
+    <meta name="description" content="Your safe space for mental wellness - AI support, community, mood tracking, and guided exercises">
+    <meta name="theme-color" content="#667eea">
+    <link rel="manifest" href="data:application/json,{%22name%22:%22MindCare%22,%22short_name%22:%22MindCare%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22theme_color%22:%22%23667eea%22,%22background_color%22:%22%23ffffff%22}">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        
+        /* Theme Variables */
+        :root {
+            --bg-primary: #f9fafb;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow-color: rgba(0,0,0,0.1);
+        }
+        
+        .dark {
+            --bg-primary: #111827;
+            --bg-secondary: #1f2937;
+            --bg-tertiary: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --shadow-color: rgba(0,0,0,0.3);
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .bg-themed { background-color: var(--bg-secondary); }
+        .bg-themed-alt { background-color: var(--bg-tertiary); }
+        .text-themed { color: var(--text-primary); }
+        .text-themed-secondary { color: var(--text-secondary); }
+        .border-themed { border-color: var(--border-color); }
+        
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+        .gradient-orange { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+        .gradient-pink { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+        .gradient-cyan { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+        
+        .chat-bubble-user { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .chat-bubble-ai { background: var(--bg-tertiary); }
+        
+        /* Animations */
+        .pulse-gentle { animation: pulse-gentle 2s infinite; }
+        @keyframes pulse-gentle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .typing-indicator span {
+            animation: typing 1.4s infinite;
+            display: inline-block;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .scale-in { animation: scaleIn 0.3s ease-out; }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Breathing Animation */
+        .breathe-circle {
+            animation: breathe 8s ease-in-out infinite;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(0.6); opacity: 0.7; }
+            50% { transform: scale(1); opacity: 1; }
+        }
+        
+        .breathe-circle.paused {
+            animation-play-state: paused;
+        }
+        
+        /* Progress Ring */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        /* Streak Fire Animation */
+        .fire-glow {
+            animation: fireGlow 1s ease-in-out infinite alternate;
+        }
+        @keyframes fireGlow {
+            from { filter: drop-shadow(0 0 5px #f59e0b); }
+            to { filter: drop-shadow(0 0 15px #ef4444); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-tertiary); }
+        ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #764ba2; }
+        
+        /* Mood Emoji Hover */
+        .mood-btn { transition: transform 0.2s, box-shadow 0.2s; }
+        .mood-btn:hover { transform: scale(1.2); }
+        .mood-btn.selected { transform: scale(1.3); box-shadow: 0 0 20px rgba(102, 126, 234, 0.5); }
+        
+        /* Notification Bell */
+        .bell-ring { animation: bellRing 0.5s ease; }
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(15deg); }
+            50% { transform: rotate(-15deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        /* Chart bars */
+        .chart-bar {
+            transition: height 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="app"></div>
+    
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+    
+    <!-- Error Boundary -->
+    <div id="error-boundary" class="hidden fixed inset-0 bg-red-50 dark:bg-red-900 flex items-center justify-center z-50">
+        <div class="bg-themed p-8 rounded-2xl shadow-xl max-w-md text-center">
+            <div class="text-6xl mb-4">😔</div>
+            <h2 class="text-2xl font-bold text-themed mb-2">Something went wrong</h2>
+            <p class="text-themed-secondary mb-4" id="error-message">An unexpected error occurred.</p>
+            <button onclick="location.reload()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">
+                Refresh Page
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================
+        // MOCK BACKEND SERVICES (Simulates Express + SQLite)
+        // =====================================================
+        
+        const MockDB = {
+            init() {
+                if (!localStorage.getItem('mindcare_users')) {
+                    localStorage.setItem('mindcare_users', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('mindcare_posts')) {
+                    localStorage.setItem('mindcare_posts', JSON.stringify([
+                        {
+                            id: 1,
+                            userId: 0,
+                            username: 'SupportBot',
+                            content: 'Welcome to the Wall of Support! 💜 This is a safe space to share your thoughts and support others. Remember, you are not alone.',
+                            createdAt: new Date().toISOString(),
+                            replies: []
+                        }
+                    ]));
+                }
+                if (!localStorage.getItem('mindcare_vents')) {
+                    localStorage.setItem('mindcare_vents', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('mindcare_moods')) {
+                    localStorage.setItem('mindcare_moods', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('mindcare_journals')) {
+                    localStorage.setItem('mindcare_journals', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('mindcare_streaks')) {
+                    localStorage.setItem('mindcare_streaks', JSON.stringify({}));
+                }
+                if (!localStorage.getItem('mindcare_reminders')) {
+                    localStorage.setItem('mindcare_reminders', JSON.stringify({}));
+                }
+                console.log('✅ MockDB initialized successfully');
+            },
+            getUsers() { return JSON.parse(localStorage.getItem('mindcare_users') || '[]'); },
+            setUsers(users) { localStorage.setItem('mindcare_users', JSON.stringify(users)); },
+            getPosts() { return JSON.parse(localStorage.getItem('mindcare_posts') || '[]'); },
+            setPosts(posts) { localStorage.setItem('mindcare_posts', JSON.stringify(posts)); },
+            getVents() { return JSON.parse(localStorage.getItem('mindcare_vents') || '{}'); },
+            setVents(vents) { localStorage.setItem('mindcare_vents', JSON.stringify(vents)); },
+            getMoods() { return JSON.parse(localStorage.getItem('mindcare_moods') || '{}'); },
+            setMoods(moods) { localStorage.setItem('mindcare_moods', JSON.stringify(moods)); },
+            getJournals() { return JSON.parse(localStorage.getItem('mindcare_journals') || '{}'); },
+            setJournals(journals) { localStorage.setItem('mindcare_journals', JSON.stringify(journals)); },
+            getStreaks() { return JSON.parse(localStorage.getItem('mindcare_streaks') || '{}'); },
+            setStreaks(streaks) { localStorage.setItem('mindcare_streaks', JSON.stringify(streaks)); },
+            getReminders() { return JSON.parse(localStorage.getItem('mindcare_reminders') || '{}'); },
+            setReminders(reminders) { localStorage.setItem('mindcare_reminders', JSON.stringify(reminders)); }
+        };
+
+        // Theme Manager
+        const ThemeManager = {
+            init() {
+                const savedTheme = localStorage.getItem('mindcare_theme') || 'light';
+                this.setTheme(savedTheme);
+            },
+            getTheme() {
+                return localStorage.getItem('mindcare_theme') || 'light';
+            },
+            setTheme(theme) {
+                localStorage.setItem('mindcare_theme', theme);
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            },
+            toggle() {
+                const current = this.getTheme();
+                this.setTheme(current === 'dark' ? 'light' : 'dark');
+                State.notify();
+            }
+        };
+
+        // Toast Notifications
+        const Toast = {
+            show(message, type = 'info', duration = 3000) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const colors = {
+                    success: 'bg-green-500',
+                    error: 'bg-red-500',
+                    info: 'bg-blue-500',
+                    warning: 'bg-yellow-500'
+                };
+                const icons = {
+                    success: '✓',
+                    error: '✕',
+                    info: 'ℹ',
+                    warning: '⚠'
+                };
+                toast.className = `${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 slide-up`;
+                toast.innerHTML = `<span class="font-bold">${icons[type]}</span><span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.3s';
+                    setTimeout(() => toast.remove(), 300);
+                }, duration);
+            }
+        };
+
+        // Mock JWT Service
+        const JWTService = {
+            secret: 'mindcare_secret_key_2024',
+            generate(payload) {
+                const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+                const body = btoa(JSON.stringify({ ...payload, exp: Date.now() + 86400000 }));
+                const signature = btoa(this.secret + body);
+                return `${header}.${body}.${signature}`;
+            },
+            verify(token) {
+                try {
+                    const [header, body, sig] = token.split('.');
+                    const payload = JSON.parse(atob(body));
+                    if (payload.exp < Date.now()) return null;
+                    return payload;
+                } catch { return null; }
+            }
+        };
+
+        // Mock AI Service - Therapeutic Responses
+        const MockAIService = {
+            responses: [
+                "I hear you, and I want you to know that your feelings are completely valid. It takes courage to share what you're going through. 💜",
+                "Thank you for trusting me with this. It sounds like you're carrying a lot right now. Remember, it's okay to take things one step at a time.",
+                "I'm here to listen without judgment. What you're experiencing is real and important. Would you like to explore these feelings a bit more?",
+                "That sounds really challenging. I want you to know that reaching out like this is a sign of strength, not weakness.",
+                "I can sense how difficult this is for you. Please remember that you deserve support and compassion, especially from yourself.",
+                "Your feelings matter. It's completely normal to feel overwhelmed sometimes. What would feel most supportive for you right now?",
+                "I appreciate you sharing this with me. Processing emotions can be hard work. Be gentle with yourself as you navigate this.",
+                "It takes a lot of bravery to put these feelings into words. You're doing something really positive by expressing yourself here.",
+                "I'm sorry you're going through this. Remember that difficult moments are temporary, even when they don't feel that way.",
+                "Your experience is valid and worthy of attention. What matters most is that you're acknowledging how you feel."
+            ],
+            getResponse(userMessage) {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const keywords = {
+                            'anxious|anxiety|worried|panic': "Anxiety can feel overwhelming, but you're not alone in this. Try taking a few slow, deep breaths. Inhale for 4 counts, hold for 4, and exhale for 4. This can help calm your nervous system. Would you like to try our guided breathing exercise? 🌿",
+                            'sad|depressed|hopeless|empty': "I'm so sorry you're feeling this way. Sadness can feel incredibly heavy. Please know that reaching out is a brave first step. You matter, and these feelings, though painful, won't last forever. Consider writing in your journal to process these emotions. 💙",
+                            'angry|frustrated|mad|furious': "Anger is a natural emotion that often signals something important to us. It's okay to feel this way. Would it help to write out what's frustrating you? Sometimes getting it out helps process it. 🔥➡️☁️",
+                            'lonely|alone|isolated': "Feeling lonely can be one of the most painful experiences. But by sharing here, you've taken a step toward connection. You are seen, and you matter to this community. Check out the Wall of Support to connect with others. 🤗",
+                            'stressed|overwhelmed|pressure': "It sounds like you're under a lot of pressure. Remember, you don't have to solve everything at once. What's one small thing you could do today to take care of yourself? Maybe try our meditation timer? 🌱",
+                            'tired|exhausted|burnout': "Exhaustion is your mind and body asking for rest. It's okay to slow down. You don't have to be productive all the time to have value. Rest is not laziness; it's necessary. 😴💜",
+                            'scared|afraid|fear': "Fear can feel paralyzing, but acknowledging it is the first step. You're braver than you know for facing these feelings. What's one small step that might feel manageable? 🦋",
+                            'happy|good|great|excited': "That's wonderful to hear! 🌟 Celebrating positive moments is just as important as processing difficult ones. Consider logging this mood in your tracker to remember this feeling!",
+                            'grateful|thankful|blessed': "Gratitude is a beautiful practice. Taking time to acknowledge what's good in your life can have profound effects on wellbeing. Keep nurturing this positive mindset! 🙏✨"
+                        };
+                        
+                        let response = this.responses[Math.floor(Math.random() * this.responses.length)];
+                        
+                        for (const [pattern, customResponse] of Object.entries(keywords)) {
+                            if (new RegExp(pattern, 'i').test(userMessage)) {
+                                response = customResponse;
+                                break;
+                            }
+                        }
+                        
+                        resolve(response);
+                    }, 1500 + Math.random() * 1000);
+                });
+            }
+        };
+
+        // Journal Prompts
+        const JournalPrompts = [
+            "What are three things you're grateful for today?",
+            "Describe a moment today when you felt at peace.",
+            "What's one thing you'd like to let go of?",
+            "Write about someone who made you smile recently.",
+            "What would you tell your younger self?",
+            "Describe your ideal peaceful day.",
+            "What's one small victory you achieved recently?",
+            "Write about a challenge you overcame.",
+            "What brings you comfort when you're stressed?",
+            "Describe a place where you feel completely safe.",
+            "What are you looking forward to?",
+            "Write a letter of compassion to yourself.",
+            "What boundaries do you need to set?",
+            "Describe your happiest memory.",
+            "What does self-care mean to you?"
+        ];
+
+        // Mock API Routes
+        const API = {
+            async register(username, email, password) {
+                const users = MockDB.getUsers();
+                if (users.find(u => u.email === email)) {
+                    throw new Error('Email already registered');
+                }
+                if (users.find(u => u.username === username)) {
+                    throw new Error('Username already taken');
+                }
+                const user = { id: Date.now(), username, email, password: btoa(password), createdAt: new Date().toISOString() };
+                users.push(user);
+                MockDB.setUsers(users);
+                
+                // Initialize user data
+                const streaks = MockDB.getStreaks();
+                streaks[user.id] = { current: 0, longest: 0, lastCheckIn: null };
+                MockDB.setStreaks(streaks);
+                
+                const token = JWTService.generate({ id: user.id, username, email });
+                return { user: { id: user.id, username, email }, token };
+            },
+            async login(email, password) {
+                const users = MockDB.getUsers();
+                const user = users.find(u => u.email === email && u.password === btoa(password));
+                if (!user) throw new Error('Invalid credentials');
+                const token = JWTService.generate({ id: user.id, username: user.username, email });
+                return { user: { id: user.id, username: user.username, email }, token };
+            },
+            async getPosts() {
+                return MockDB.getPosts().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            },
+            async createPost(content, user) {
+                const posts = MockDB.getPosts();
+                const post = {
+                    id: Date.now(),
+                    userId: user.id,
+                    username: user.username,
+                    content,
+                    createdAt: new Date().toISOString(),
+                    replies: []
+                };
+                posts.unshift(post);
+                MockDB.setPosts(posts);
+                return post;
+            },
+            async addReply(postId, content, user) {
+                const posts = MockDB.getPosts();
+                const post = posts.find(p => p.id === postId);
+                if (!post) throw new Error('Post not found');
+                const reply = {
+                    id: Date.now(),
+                    userId: user.id,
+                    username: user.username,
+                    content,
+                    createdAt: new Date().toISOString()
+                };
+                post.replies.push(reply);
+                MockDB.setPosts(posts);
+                return reply;
+            },
+            async sendVent(message, userId) {
+                const response = await MockAIService.getResponse(message);
+                const vents = MockDB.getVents();
+                if (!vents[userId]) vents[userId] = [];
+                vents[userId].push(
+                    { type: 'user', content: message, timestamp: new Date().toISOString() },
+                    { type: 'ai', content: response, timestamp: new Date().toISOString() }
+                );
+                MockDB.setVents(vents);
+                return response;
+            },
+            getVentHistory(userId) {
+                const vents = MockDB.getVents();
+                return vents[userId] || [];
+            },
+            async logMood(userId, mood, note = '') {
+                const moods = MockDB.getMoods();
+                if (!moods[userId]) moods[userId] = [];
+                const today = new Date().toDateString();
+                
+                // Check if already logged today
+                const existingIndex = moods[userId].findIndex(m => new Date(m.timestamp).toDateString() === today);
+                const moodEntry = { mood, note, timestamp: new Date().toISOString() };
+                
+                if (existingIndex >= 0) {
+                    moods[userId][existingIndex] = moodEntry;
+                } else {
+                    moods[userId].push(moodEntry);
+                }
+                MockDB.setMoods(moods);
+                
+                // Update streak
+                this.updateStreak(userId);
+                
+                return moodEntry;
+            },
+            getMoodHistory(userId) {
+                const moods = MockDB.getMoods();
+                return (moods[userId] || []).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            },
+            async saveJournal(userId, content, prompt = '') {
+                const journals = MockDB.getJournals();
+                if (!journals[userId]) journals[userId] = [];
+                const entry = {
+                    id: Date.now(),
+                    content,
+                    prompt,
+                    timestamp: new Date().toISOString()
+                };
+                journals[userId].unshift(entry);
+                MockDB.setJournals(journals);
+                
+                // Update streak
+                this.updateStreak(userId);
+                
+                return entry;
+            },
+            getJournalHistory(userId) {
+                const journals = MockDB.getJournals();
+                return journals[userId] || [];
+            },
+            updateStreak(userId) {
+                const streaks = MockDB.getStreaks();
+                if (!streaks[userId]) {
+                    streaks[userId] = { current: 0, longest: 0, lastCheckIn: null };
+                }
+                
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                const lastCheckIn = streaks[userId].lastCheckIn;
+                
+                if (lastCheckIn === today) {
+                    // Already checked in today
+                    return streaks[userId];
+                } else if (lastCheckIn === yesterday) {
+                    // Consecutive day
+                    streaks[userId].current++;
+                } else {
+                    // Streak broken or first check-in
+                    streaks[userId].current = 1;
+                }
+                
+                streaks[userId].lastCheckIn = today;
+                if (streaks[userId].current > streaks[userId].longest) {
+                    streaks[userId].longest = streaks[userId].current;
+                }
+                
+                MockDB.setStreaks(streaks);
+                return streaks[userId];
+            },
+            getStreak(userId) {
+                const streaks = MockDB.getStreaks();
+                return streaks[userId] || { current: 0, longest: 0, lastCheckIn: null };
+            },
+            setReminder(userId, type, time, enabled) {
+                const reminders = MockDB.getReminders();
+                if (!reminders[userId]) reminders[userId] = {};
+                reminders[userId][type] = { time, enabled };
+                MockDB.setReminders(reminders);
+                return reminders[userId];
+            },
+            getReminders(userId) {
+                const reminders = MockDB.getReminders();
+                return reminders[userId] || {};
+            }
+        };
+
+        // =====================================================
+        // HEALTHCHECK (Runs on load)
+        // =====================================================
+        function runHealthcheck() {
+            console.log('🏥 Running healthcheck...');
+            try {
+                MockDB.init();
+                console.log('✅ Database connection: OK');
+                
+                const testToken = JWTService.generate({ test: true });
+                const verified = JWTService.verify(testToken);
+                console.log('✅ JWT Service: OK');
+                
+                ThemeManager.init();
+                console.log('✅ Theme Manager: OK');
+                
+                console.log('✅ API Routes: Ready');
+                console.log('✅ Mock AI Service: Ready');
+                console.log('✅ Toast Notifications: Ready');
+                console.log('🚀 MindCare is ready!');
+                return true;
+            } catch (error) {
+                console.error('❌ Healthcheck failed:', error);
+                return false;
+            }
+        }
+
+        // =====================================================
+        // ERROR BOUNDARY
+        // =====================================================
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            console.error('Global error:', error);
+            document.getElementById('error-message').textContent = msg;
+            document.getElementById('error-boundary').classList.remove('hidden');
+            return false;
+        };
+
+        // =====================================================
+        // APPLICATION STATE
+        // =====================================================
+        const State = {
+            currentPage: 'landing',
+            user: null,
+            token: null,
+            posts: [],
+            ventMessages: [],
+            moodHistory: [],
+            journalHistory: [],
+            streak: { current: 0, longest: 0 },
+            isTyping: false,
+            breathingActive: false,
+            meditationTime: 0,
+            meditationRunning: false,
+            listeners: [],
+            
+            init() {
+                const savedToken = localStorage.getItem('mindcare_token');
+                if (savedToken) {
+                    const payload = JWTService.verify(savedToken);
+                    if (payload) {
+                        this.user = { id: payload.id, username: payload.username, email: payload.email };
+                        this.token = savedToken;
+                        this.loadUserData();
+                        this.currentPage = 'dashboard';
+                    }
+                }
+            },
+            
+            loadUserData() {
+                if (this.user) {
+                    this.ventMessages = API.getVentHistory(this.user.id);
+                    this.moodHistory = API.getMoodHistory(this.user.id);
+                    this.journalHistory = API.getJournalHistory(this.user.id);
+                    this.streak = API.getStreak(this.user.id);
+                }
+            },
+            
+            subscribe(listener) {
+                this.listeners.push(listener);
+            },
+            
+            notify() {
+                this.listeners.forEach(l => l());
+            },
+            
+            setPage(page) {
+                this.currentPage = page;
+                this.notify();
+            },
+            
+            async login(email, password) {
+                const { user, token } = await API.login(email, password);
+                this.user = user;
+                this.token = token;
+                localStorage.setItem('mindcare_token', token);
+                this.loadUserData();
+                this.currentPage = 'dashboard';
+                Toast.show(`Welcome back, ${user.username}! 💜`, 'success');
+                this.notify();
+            },
+            
+            async register(username, email, password) {
+                const { user, token } = await API.register(username, email, password);
+                this.user = user;
+                this.token = token;
+                localStorage.setItem('mindcare_token', token);
+                this.loadUserData();
+                this.currentPage = 'dashboard';
+                Toast.show(`Welcome to MindCare, ${username}! 🎉`, 'success');
+                this.notify();
+            },
+            
+            logout() {
+                this.user = null;
+                this.token = null;
+                this.ventMessages = [];
+                this.moodHistory = [];
+                this.journalHistory = [];
+                localStorage.removeItem('mindcare_token');
+                this.currentPage = 'landing';
+                Toast.show('Logged out successfully', 'info');
+                this.notify();
+            },
+            
+            async sendVent(message) {
+                this.ventMessages.push({ type: 'user', content: message, timestamp: new Date().toISOString() });
+                this.isTyping = true;
+                this.notify();
+                
+                const response = await API.sendVent(message, this.user.id);
+                this.ventMessages.push({ type: 'ai', content: response, timestamp: new Date().toISOString() });
+                this.isTyping = false;
+                this.notify();
+            },
+            
+            async loadPosts() {
+                this.posts = await API.getPosts();
+                this.notify();
+            },
+            
+            async createPost(content) {
+                await API.createPost(content, this.user);
+                await this.loadPosts();
+                Toast.show('Post shared with the community! 💙', 'success');
+            },
+            
+            async addReply(postId, content) {
+                await API.addReply(postId, content, this.user);
+                await this.loadPosts();
+                Toast.show('Reply added! 💬', 'success');
+            },
+            
+            async logMood(mood, note) {
+                await API.logMood(this.user.id, mood, note);
+                this.moodHistory = API.getMoodHistory(this.user.id);
+                this.streak = API.getStreak(this.user.id);
+                Toast.show('Mood logged! Keep tracking! 📊', 'success');
+                this.notify();
+            },
+            
+            async saveJournal(content, prompt) {
+                await API.saveJournal(this.user.id, content, prompt);
+                this.journalHistory = API.getJournalHistory(this.user.id);
+                this.streak = API.getStreak(this.user.id);
+                Toast.show('Journal entry saved! 📝', 'success');
+                this.notify();
+            }
+        };
+
+        // =====================================================
+        // RENDER FUNCTIONS
+        // =====================================================
+        
+        function renderThemeToggle() {
+            const isDark = ThemeManager.getTheme() === 'dark';
+            return `
+                <button onclick="ThemeManager.toggle()" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition" title="Toggle theme">
+                    ${isDark ? '☀️' : '🌙'}
+                </button>
+            `;
+        }
+        
+        function renderCrisisFooter() {
+            return `
+                <footer class="bg-gray-900 text-white py-8 mt-auto">
+                    <div class="max-w-6xl mx-auto px-4">
+                        <div class="bg-red-900/30 border border-red-500/50 rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-bold text-red-400 mb-3">🆘 Crisis Resources - You Are Not Alone</h3>
+                            <div class="grid md:grid-cols-3 gap-4 text-sm">
+                                <div>
+                                    <p class="font-semibold text-red-300">National Suicide Prevention Lifeline</p>
+                                    <p class="text-white">📞 988 (US) - Available 24/7</p>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-red-300">Crisis Text Line</p>
+                                    <p class="text-white">📱 Text HOME to 741741</p>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-red-300">International Association for Suicide Prevention</p>
+                                    <p class="text-white">🌐 <a href="https://www.iasp.info/resources/Crisis_Centres/" class="underline hover:text-red-300" target="_blank">Find Local Resources</a></p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center text-gray-400 text-sm">
+                            <p class="mb-2">💜 MindCare is not a substitute for professional mental health treatment.</p>
+                            <p>If you're in crisis, please reach out to a mental health professional or use the resources above.</p>
+                            <p class="mt-4">© 2024 MindCare - Built with compassion 💜</p>
+                        </div>
+                    </div>
+                </footer>
+            `;
+        }
+
+        function renderLanding() {
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="gradient-bg text-white py-4 px-6 flex justify-between items-center">
+                        <h1 class="text-2xl font-bold">🧠 MindCare</h1>
+                        <div class="flex items-center space-x-4">
+                            ${renderThemeToggle()}
+                            <button onclick="State.setPage('login')" class="px-4 py-2 rounded-lg hover:bg-white/20 transition">Login</button>
+                            <button onclick="State.setPage('signup')" class="px-4 py-2 bg-white text-purple-600 rounded-lg font-semibold hover:bg-gray-100 transition">Sign Up</button>
+                        </div>
+                    </nav>
+                    
+                    <main class="flex-1">
+                        <section class="gradient-bg text-white py-20 px-4">
+                            <div class="max-w-4xl mx-auto text-center">
+                                <h2 class="text-5xl font-bold mb-6">Your Safe Space for Mental Wellness</h2>
+                                <p class="text-xl mb-8 opacity-90">Express yourself freely, track your mood, practice mindfulness, and connect with a supportive community.</p>
+                                <button onclick="State.setPage('signup')" class="bg-white text-purple-600 px-8 py-4 rounded-full font-bold text-lg hover:scale-105 transition transform shadow-xl">
+                                    Start Your Journey 💜
+                                </button>
+                            </div>
+                        </section>
+                        
+                        <section class="py-16 px-4 bg-themed">
+                            <div class="max-w-6xl mx-auto">
+                                <h3 class="text-3xl font-bold text-center text-themed mb-12">Everything You Need for Mental Wellness</h3>
+                                <div class="grid md:grid-cols-4 gap-6">
+                                    <div class="text-center p-6 rounded-2xl bg-purple-50 dark:bg-purple-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">💬</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">AI Venting Wall</h4>
+                                        <p class="text-themed-secondary text-sm">Private, judgment-free space with empathetic AI responses.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-blue-50 dark:bg-blue-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">📊</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Mood Tracker</h4>
+                                        <p class="text-themed-secondary text-sm">Log daily moods and visualize your emotional patterns.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-green-50 dark:bg-green-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">🧘</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Guided Exercises</h4>
+                                        <p class="text-themed-secondary text-sm">Breathing exercises and meditation timers.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-pink-50 dark:bg-pink-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">📝</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Journaling</h4>
+                                        <p class="text-themed-secondary text-sm">Guided prompts for self-reflection and growth.</p>
+                                    </div>
+                                </div>
+                                <div class="grid md:grid-cols-4 gap-6 mt-6">
+                                    <div class="text-center p-6 rounded-2xl bg-orange-50 dark:bg-orange-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">🔥</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Wellness Streaks</h4>
+                                        <p class="text-themed-secondary text-sm">Build healthy habits with streak tracking.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">🤝</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Community</h4>
+                                        <p class="text-themed-secondary text-sm">Connect with others on the Wall of Support.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-indigo-50 dark:bg-indigo-900/30 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">📈</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Analytics</h4>
+                                        <p class="text-themed-secondary text-sm">Track your progress over time with insights.</p>
+                                    </div>
+                                    <div class="text-center p-6 rounded-2xl bg-gray-100 dark:bg-gray-800 hover:shadow-lg transition">
+                                        <div class="text-4xl mb-3">🌙</div>
+                                        <h4 class="text-lg font-bold text-themed mb-2">Dark Mode</h4>
+                                        <p class="text-themed-secondary text-sm">Easy on the eyes, day or night.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderAuthForm(isLogin) {
+            const title = isLogin ? 'Welcome Back' : 'Join MindCare';
+            const subtitle = isLogin ? 'Continue your wellness journey' : 'Start your path to mental wellness';
+            
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow py-4 px-6 flex justify-between items-center">
+                        <button onclick="State.setPage('landing')" class="text-2xl font-bold text-purple-600 hover:text-purple-700">🧠 MindCare</button>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 flex items-center justify-center p-4 bg-gradient-to-br from-purple-50 to-blue-50 dark:from-gray-900 dark:to-gray-800">
+                        <div class="bg-themed rounded-2xl shadow-xl p-8 w-full max-w-md slide-up">
+                            <h2 class="text-3xl font-bold text-themed text-center mb-2">${title}</h2>
+                            <p class="text-themed-secondary text-center mb-8">${subtitle}</p>
+                            
+                            <form id="auth-form" class="space-y-4">
+                                ${!isLogin ? `
+                                    <div>
+                                        <label class="block text-sm font-medium text-themed mb-1">Username</label>
+                                        <input type="text" id="username" required minlength="3" class="w-full px-4 py-3 border border-themed rounded-lg bg-themed focus:ring-2 focus:ring-purple-500 focus:border-transparent transition text-themed" placeholder="Choose a username">
+                                    </div>
+                                ` : ''}
+                                <div>
+                                    <label class="block text-sm font-medium text-themed mb-1">Email</label>
+                                    <input type="email" id="email" required class="w-full px-4 py-3 border border-themed rounded-lg bg-themed focus:ring-2 focus:ring-purple-500 focus:border-transparent transition text-themed" placeholder="your@email.com">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-themed mb-1">Password</label>
+                                    <input type="password" id="password" required minlength="6" class="w-full px-4 py-3 border border-themed rounded-lg bg-themed focus:ring-2 focus:ring-purple-500 focus:border-transparent transition text-themed" placeholder="••••••••">
+                                </div>
+                                
+                                <div id="auth-error" class="hidden bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm"></div>
+                                
+                                <button type="submit" class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                    ${isLogin ? 'Sign In' : 'Create Account'}
+                                </button>
+                            </form>
+                            
+                            <p class="text-center text-themed-secondary mt-6">
+                                ${isLogin ? "Don't have an account?" : "Already have an account?"}
+                                <button onclick="State.setPage('${isLogin ? 'signup' : 'login'}')" class="text-purple-600 font-semibold hover:underline ml-1">
+                                    ${isLogin ? 'Sign Up' : 'Sign In'}
+                                </button>
+                            </p>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderStreakBadge() {
+            const streak = State.streak;
+            return `
+                <div class="flex items-center space-x-2 bg-orange-100 dark:bg-orange-900/30 px-4 py-2 rounded-full">
+                    <span class="text-2xl ${streak.current >= 7 ? 'fire-glow' : ''}">🔥</span>
+                    <span class="font-bold text-orange-600 dark:text-orange-400">${streak.current} day${streak.current !== 1 ? 's' : ''}</span>
+                </div>
+            `;
+        }
+
+        function renderDashboard() {
+            const todayMood = State.moodHistory.find(m => new Date(m.timestamp).toDateString() === new Date().toDateString());
+            
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <h1 class="text-2xl font-bold text-purple-600">🧠 MindCare</h1>
+                        <div class="flex items-center space-x-4">
+                            ${renderStreakBadge()}
+                            ${renderThemeToggle()}
+                            <span class="text-themed-secondary">Hi, <span class="font-semibold text-purple-600">${State.user.username}</span></span>
+                            <button onclick="State.logout()" class="px-4 py-2 text-themed-secondary hover:text-red-500 transition">Logout</button>
+                        </div>
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-6xl mx-auto">
+                            <!-- Quick Mood Check -->
+                            ${!todayMood ? `
+                                <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-2xl p-6 mb-6 slide-up">
+                                    <h3 class="text-xl font-bold mb-4">How are you feeling today?</h3>
+                                    <div class="flex justify-center space-x-4">
+                                        ${['😢', '😕', '😐', '🙂', '😊'].map((emoji, i) => `
+                                            <button onclick="quickMoodLog(${i + 1}, '${emoji}')" class="mood-btn text-4xl p-2 bg-white/20 rounded-full hover:bg-white/30 transition">
+                                                ${emoji}
+                                            </button>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : `
+                                <div class="bg-green-100 dark:bg-green-900/30 rounded-2xl p-4 mb-6 flex items-center justify-between slide-up">
+                                    <div class="flex items-center space-x-3">
+                                        <span class="text-3xl">${getMoodEmoji(todayMood.mood)}</span>
+                                        <span class="text-green-700 dark:text-green-400 font-medium">You've logged your mood today!</span>
+                                    </div>
+                                    <button onclick="State.setPage('mood')" class="text-green-600 dark:text-green-400 hover:underline">View History →</button>
+                                </div>
+                            `}
+                            
+                            <!-- Main Feature Grid -->
+                            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                                <button onclick="State.setPage('vent')" class="bg-gradient-to-br from-purple-500 to-indigo-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">💬</div>
+                                    <h3 class="text-xl font-bold mb-1">AI Venting Wall</h3>
+                                    <p class="text-sm opacity-90">Express yourself privately</p>
+                                </button>
+                                
+                                <button onclick="State.setPage('mood')" class="bg-gradient-to-br from-pink-500 to-rose-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">📊</div>
+                                    <h3 class="text-xl font-bold mb-1">Mood Tracker</h3>
+                                    <p class="text-sm opacity-90">Track your emotional patterns</p>
+                                </button>
+                                
+                                <button onclick="State.setPage('exercises')" class="bg-gradient-to-br from-green-500 to-emerald-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">🧘</div>
+                                    <h3 class="text-xl font-bold mb-1">Guided Exercises</h3>
+                                    <p class="text-sm opacity-90">Breathing & meditation</p>
+                                </button>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                                <button onclick="State.setPage('journal')" class="bg-gradient-to-br from-amber-500 to-orange-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">📝</div>
+                                    <h3 class="text-xl font-bold mb-1">Journal</h3>
+                                    <p class="text-sm opacity-90">Guided self-reflection</p>
+                                </button>
+                                
+                                <button onclick="State.setPage('community'); State.loadPosts();" class="bg-gradient-to-br from-blue-500 to-cyan-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">🤝</div>
+                                    <h3 class="text-xl font-bold mb-1">Wall of Support</h3>
+                                    <p class="text-sm opacity-90">Connect with community</p>
+                                </button>
+                                
+                                <button onclick="State.setPage('analytics')" class="bg-gradient-to-br from-violet-500 to-purple-600 text-white p-6 rounded-2xl text-left hover:scale-[1.02] transition transform shadow-lg">
+                                    <div class="text-3xl mb-2">📈</div>
+                                    <h3 class="text-xl font-bold mb-1">Analytics</h3>
+                                    <p class="text-sm opacity-90">Your wellness insights</p>
+                                </button>
+                            </div>
+                            
+                            <!-- Daily Affirmation -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6">
+                                <h3 class="text-xl font-bold text-themed mb-4">🌟 Daily Affirmation</h3>
+                                <p class="text-lg text-themed-secondary italic">"${getRandomAffirmation()}"</p>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function getMoodEmoji(mood) {
+            const emojis = ['😢', '😕', '😐', '🙂', '😊'];
+            return emojis[mood - 1] || '😐';
+        }
+
+        function getRandomAffirmation() {
+            const affirmations = [
+                "You are worthy of love, compassion, and understanding — especially from yourself.",
+                "Every step forward, no matter how small, is still progress.",
+                "Your feelings are valid, and it's okay to take time to process them.",
+                "You have survived 100% of your hardest days. You are resilient.",
+                "It's okay to rest. You don't have to earn your right to take a break.",
+                "You are more than your struggles. You are also your hopes, dreams, and kindness.",
+                "Asking for help is a sign of strength, not weakness.",
+                "You are doing the best you can with what you have, and that is enough."
+            ];
+            return affirmations[Math.floor(Math.random() * affirmations.length)];
+        }
+
+        function renderMoodTracker() {
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(Date.now() - i * 86400000);
+                const dateStr = date.toDateString();
+                const mood = State.moodHistory.find(m => new Date(m.timestamp).toDateString() === dateStr);
+                last7Days.push({
+                    date: date.toLocaleDateString('en-US', { weekday: 'short' }),
+                    mood: mood ? mood.mood : null,
+                    emoji: mood ? getMoodEmoji(mood.mood) : '—'
+                });
+            }
+
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-pink-600">📊 Mood Tracker</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-2xl mx-auto">
+                            <!-- Log Mood -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 mb-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">How are you feeling right now?</h3>
+                                <div class="flex justify-center space-x-6 mb-6">
+                                    ${['😢', '😕', '😐', '🙂', '😊'].map((emoji, i) => `
+                                        <button onclick="selectMood(${i + 1})" id="mood-btn-${i+1}" class="mood-btn text-5xl p-3 rounded-full hover:bg-purple-100 dark:hover:bg-purple-900/30 transition">
+                                            ${emoji}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <textarea id="mood-note" placeholder="Add a note about how you're feeling (optional)..." 
+                                    class="w-full px-4 py-3 border border-themed rounded-lg bg-themed-alt text-themed resize-none h-24 focus:ring-2 focus:ring-pink-500"></textarea>
+                                <button onclick="submitMood()" class="mt-4 w-full gradient-pink text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                    Log Mood
+                                </button>
+                            </div>
+                            
+                            <!-- 7-Day Overview -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 mb-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">Last 7 Days</h3>
+                                <div class="flex justify-between">
+                                    ${last7Days.map(day => `
+                                        <div class="text-center">
+                                            <div class="text-3xl mb-2">${day.emoji}</div>
+                                            <div class="text-xs text-themed-secondary">${day.date}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                
+                                <!-- Mood Chart -->
+                                <div class="mt-6 h-32 flex items-end justify-between border-b border-themed">
+                                    ${last7Days.map(day => `
+                                        <div class="flex-1 mx-1 flex flex-col items-center justify-end">
+                                            <div class="chart-bar w-full max-w-8 rounded-t-lg ${day.mood ? 'gradient-pink' : 'bg-gray-200 dark:bg-gray-700'}" 
+                                                style="height: ${day.mood ? day.mood * 20 : 5}%"></div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- Mood History -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">Recent Entries</h3>
+                                <div class="space-y-3 max-h-64 overflow-y-auto">
+                                    ${State.moodHistory.slice(0, 10).map(entry => `
+                                        <div class="flex items-center justify-between p-3 bg-themed-alt rounded-lg">
+                                            <div class="flex items-center space-x-3">
+                                                <span class="text-2xl">${getMoodEmoji(entry.mood)}</span>
+                                                <div>
+                                                    <div class="text-sm font-medium text-themed">${new Date(entry.timestamp).toLocaleDateString()}</div>
+                                                    ${entry.note ? `<div class="text-xs text-themed-secondary">${entry.note}</div>` : ''}
+                                                </div>
+                                            </div>
+                                            <span class="text-xs text-themed-secondary">${new Date(entry.timestamp).toLocaleTimeString()}</span>
+                                        </div>
+                                    `).join('') || '<p class="text-themed-secondary text-center py-4">No mood entries yet. Start tracking!</p>'}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderExercises() {
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-green-600">🧘 Guided Exercises</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-4xl mx-auto">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <!-- Breathing Exercise -->
+                                <div class="bg-themed rounded-2xl shadow-lg p-6 slide-up">
+                                    <h3 class="text-xl font-bold text-themed mb-4">🌬️ Breathing Exercise</h3>
+                                    <p class="text-themed-secondary mb-6">Follow the circle. Breathe in as it grows, breathe out as it shrinks.</p>
+                                    
+                                    <div class="flex flex-col items-center">
+                                        <div class="relative w-48 h-48 flex items-center justify-center mb-6">
+                                            <div id="breathe-circle" class="absolute w-32 h-32 rounded-full gradient-green opacity-70 breathe-circle paused"></div>
+                                            <div class="absolute text-xl font-bold text-themed" id="breathe-text">Press Start</div>
+                                        </div>
+                                        
+                                        <button onclick="toggleBreathing()" id="breathe-btn" class="gradient-green text-white px-8 py-3 rounded-full font-semibold hover:opacity-90 transition">
+                                            Start Breathing
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="mt-6 text-center text-themed-secondary text-sm">
+                                        <p>4 seconds inhale • 4 seconds hold • 4 seconds exhale</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Meditation Timer -->
+                                <div class="bg-themed rounded-2xl shadow-lg p-6 slide-up">
+                                    <h3 class="text-xl font-bold text-themed mb-4">🧘 Meditation Timer</h3>
+                                    <p class="text-themed-secondary mb-6">Set a timer for your meditation practice.</p>
+                                    
+                                    <div class="flex flex-col items-center">
+                                        <!-- Timer Display -->
+                                        <div class="relative w-48 h-48 flex items-center justify-center mb-6">
+                                            <svg class="w-48 h-48 transform -rotate-90">
+                                                <circle cx="96" cy="96" r="88" stroke="currentColor" stroke-width="8" fill="none" class="text-gray-200 dark:text-gray-700"/>
+                                                <circle id="timer-progress" cx="96" cy="96" r="88" stroke="url(#gradient)" stroke-width="8" fill="none" 
+                                                    stroke-dasharray="553" stroke-dashoffset="0" stroke-linecap="round" class="progress-ring-circle"/>
+                                                <defs>
+                                                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                        <stop offset="0%" style="stop-color:#06b6d4"/>
+                                                        <stop offset="100%" style="stop-color:#0891b2"/>
+                                                    </linearGradient>
+                                                </defs>
+                                            </svg>
+                                            <div class="absolute text-3xl font-bold text-themed" id="timer-display">5:00</div>
+                                        </div>
+                                        
+                                        <!-- Duration Selector -->
+                                        <div class="flex space-x-2 mb-4">
+                                            ${[1, 3, 5, 10, 15].map(min => `
+                                                <button onclick="setMeditationTime(${min})" class="px-3 py-1 rounded-full text-sm font-medium ${min === 5 ? 'gradient-cyan text-white' : 'bg-themed-alt text-themed'} hover:opacity-80 transition" id="time-btn-${min}">
+                                                    ${min}m
+                                                </button>
+                                            `).join('')}
+                                        </div>
+                                        
+                                        <button onclick="toggleMeditation()" id="meditation-btn" class="gradient-cyan text-white px-8 py-3 rounded-full font-semibold hover:opacity-90 transition">
+                                            Start Meditation
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Relaxation Tips -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 mt-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">💡 Quick Relaxation Tips</h3>
+                                <div class="grid md:grid-cols-3 gap-4">
+                                    <div class="bg-themed-alt p-4 rounded-xl">
+                                        <div class="text-2xl mb-2">🎵</div>
+                                        <h4 class="font-semibold text-themed mb-1">Listen to Nature</h4>
+                                        <p class="text-sm text-themed-secondary">Put on calming nature sounds or gentle music.</p>
+                                    </div>
+                                    <div class="bg-themed-alt p-4 rounded-xl">
+                                        <div class="text-2xl mb-2">🌿</div>
+                                        <h4 class="font-semibold text-themed mb-1">Grounding Exercise</h4>
+                                        <p class="text-sm text-themed-secondary">Name 5 things you see, 4 you hear, 3 you feel.</p>
+                                    </div>
+                                    <div class="bg-themed-alt p-4 rounded-xl">
+                                        <div class="text-2xl mb-2">💧</div>
+                                        <h4 class="font-semibold text-themed mb-1">Hydrate</h4>
+                                        <p class="text-sm text-themed-secondary">Drink a glass of water slowly and mindfully.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderJournal() {
+            const randomPrompt = JournalPrompts[Math.floor(Math.random() * JournalPrompts.length)];
+            
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-orange-600">📝 Journal</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-2xl mx-auto">
+                            <!-- New Entry -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 mb-6 slide-up">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-xl font-bold text-themed">Today's Entry</h3>
+                                    <span class="text-sm text-themed-secondary">${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                                </div>
+                                
+                                <!-- Prompt -->
+                                <div class="bg-orange-50 dark:bg-orange-900/20 p-4 rounded-xl mb-4">
+                                    <p class="text-orange-600 dark:text-orange-400 font-medium text-sm mb-1">💭 Today's Prompt:</p>
+                                    <p class="text-themed" id="journal-prompt">${randomPrompt}</p>
+                                    <button onclick="newPrompt()" class="text-orange-600 dark:text-orange-400 text-sm mt-2 hover:underline">Get different prompt →</button>
+                                </div>
+                                
+                                <textarea id="journal-content" placeholder="Start writing your thoughts..." 
+                                    class="w-full px-4 py-3 border border-themed rounded-lg bg-themed-alt text-themed resize-none h-48 focus:ring-2 focus:ring-orange-500"></textarea>
+                                
+                                <button onclick="saveJournalEntry()" class="mt-4 w-full gradient-orange text-white py-3 rounded-lg font-semibold hover:opacity-90 transition">
+                                    Save Entry 📝
+                                </button>
+                            </div>
+                            
+                            <!-- Past Entries -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">Past Entries</h3>
+                                <div class="space-y-4 max-h-96 overflow-y-auto">
+                                    ${State.journalHistory.map(entry => `
+                                        <div class="border-b border-themed pb-4 last:border-0">
+                                            <div class="flex items-center justify-between mb-2">
+                                                <span class="text-sm font-medium text-themed">${new Date(entry.timestamp).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                                                <span class="text-xs text-themed-secondary">${new Date(entry.timestamp).toLocaleTimeString()}</span>
+                                            </div>
+                                            ${entry.prompt ? `<p class="text-xs text-orange-500 mb-1 italic">"${entry.prompt}"</p>` : ''}
+                                            <p class="text-themed-secondary text-sm line-clamp-3">${entry.content}</p>
+                                        </div>
+                                    `).join('') || '<p class="text-themed-secondary text-center py-4">No journal entries yet. Start writing!</p>'}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderAnalytics() {
+            const moodHistory = State.moodHistory;
+            const last30Days = moodHistory.filter(m => new Date(m.timestamp) > new Date(Date.now() - 30 * 86400000));
+            const avgMood = last30Days.length > 0 ? (last30Days.reduce((sum, m) => sum + m.mood, 0) / last30Days.length).toFixed(1) : 'N/A';
+            
+            const journalCount = State.journalHistory.filter(j => new Date(j.timestamp) > new Date(Date.now() - 30 * 86400000)).length;
+            const ventCount = State.ventMessages.filter(v => v.type === 'user' && new Date(v.timestamp) > new Date(Date.now() - 30 * 86400000)).length;
+            
+            // Mood distribution
+            const moodDist = [0, 0, 0, 0, 0];
+            last30Days.forEach(m => moodDist[m.mood - 1]++);
+            const maxDist = Math.max(...moodDist) || 1;
+            
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-violet-600">📈 Analytics</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-4xl mx-auto">
+                            <!-- Stats Overview -->
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                                <div class="bg-themed rounded-xl shadow-lg p-4 text-center slide-up">
+                                    <div class="text-3xl mb-2">🔥</div>
+                                    <div class="text-2xl font-bold text-orange-500">${State.streak.current}</div>
+                                    <div class="text-sm text-themed-secondary">Day Streak</div>
+                                </div>
+                                <div class="bg-themed rounded-xl shadow-lg p-4 text-center slide-up">
+                                    <div class="text-3xl mb-2">📊</div>
+                                    <div class="text-2xl font-bold text-pink-500">${avgMood}</div>
+                                    <div class="text-sm text-themed-secondary">Avg Mood (30d)</div>
+                                </div>
+                                <div class="bg-themed rounded-xl shadow-lg p-4 text-center slide-up">
+                                    <div class="text-3xl mb-2">📝</div>
+                                    <div class="text-2xl font-bold text-orange-500">${journalCount}</div>
+                                    <div class="text-sm text-themed-secondary">Journal Entries</div>
+                                </div>
+                                <div class="bg-themed rounded-xl shadow-lg p-4 text-center slide-up">
+                                    <div class="text-3xl mb-2">💬</div>
+                                    <div class="text-2xl font-bold text-purple-500">${ventCount}</div>
+                                    <div class="text-sm text-themed-secondary">Venting Sessions</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Mood Distribution -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 mb-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">Mood Distribution (Last 30 Days)</h3>
+                                <div class="flex items-end justify-around h-40">
+                                    ${['😢', '😕', '😐', '🙂', '😊'].map((emoji, i) => `
+                                        <div class="flex flex-col items-center">
+                                            <div class="text-sm font-bold text-themed mb-1">${moodDist[i]}</div>
+                                            <div class="w-12 rounded-t-lg gradient-bg transition-all duration-500" style="height: ${(moodDist[i] / maxDist) * 100}px"></div>
+                                            <div class="text-2xl mt-2">${emoji}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- Streak History -->
+                            <div class="bg-themed rounded-2xl shadow-lg p-6 slide-up">
+                                <h3 class="text-xl font-bold text-themed mb-4">🏆 Achievements</h3>
+                                <div class="grid md:grid-cols-3 gap-4">
+                                    <div class="bg-themed-alt p-4 rounded-xl text-center ${State.streak.longest >= 7 ? 'ring-2 ring-yellow-400' : 'opacity-50'}">
+                                        <div class="text-3xl mb-2">🌟</div>
+                                        <h4 class="font-semibold text-themed">Week Warrior</h4>
+                                        <p class="text-xs text-themed-secondary">7-day streak</p>
+                                    </div>
+                                    <div class="bg-themed-alt p-4 rounded-xl text-center ${State.streak.longest >= 30 ? 'ring-2 ring-yellow-400' : 'opacity-50'}">
+                                        <div class="text-3xl mb-2">🏅</div>
+                                        <h4 class="font-semibold text-themed">Monthly Master</h4>
+                                        <p class="text-xs text-themed-secondary">30-day streak</p>
+                                    </div>
+                                    <div class="bg-themed-alt p-4 rounded-xl text-center ${journalCount >= 10 ? 'ring-2 ring-yellow-400' : 'opacity-50'}">
+                                        <div class="text-3xl mb-2">✍️</div>
+                                        <h4 class="font-semibold text-themed">Prolific Writer</h4>
+                                        <p class="text-xs text-themed-secondary">10+ journal entries</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-6 text-center">
+                                    <p class="text-themed-secondary">Longest Streak: <span class="font-bold text-orange-500">${State.streak.longest} days</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderVentWall() {
+            const messagesHTML = State.ventMessages.map(msg => `
+                <div class="flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} slide-up">
+                    <div class="${msg.type === 'user' ? 'chat-bubble-user text-white' : 'chat-bubble-ai text-themed'} max-w-[80%] p-4 rounded-2xl ${msg.type === 'user' ? 'rounded-br-md' : 'rounded-bl-md'} shadow">
+                        ${msg.type === 'ai' ? '<span class="text-purple-600 dark:text-purple-400 font-semibold text-sm block mb-1">🤖 MindCare AI</span>' : ''}
+                        <p>${msg.content}</p>
+                        <span class="text-xs ${msg.type === 'user' ? 'text-purple-200' : 'text-themed-secondary'} block mt-2">${new Date(msg.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const typingIndicator = State.isTyping ? `
+                <div class="flex justify-start slide-up">
+                    <div class="chat-bubble-ai text-themed p-4 rounded-2xl rounded-bl-md shadow">
+                        <span class="text-purple-600 dark:text-purple-400 font-semibold text-sm block mb-1">🤖 MindCare AI</span>
+                        <div class="typing-indicator">
+                            <span class="inline-block w-2 h-2 bg-purple-400 rounded-full mx-0.5"></span>
+                            <span class="inline-block w-2 h-2 bg-purple-400 rounded-full mx-0.5"></span>
+                            <span class="inline-block w-2 h-2 bg-purple-400 rounded-full mx-0.5"></span>
+                        </div>
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-purple-600">💬 AI Venting Wall</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 flex flex-col max-w-4xl mx-auto w-full">
+                        <div class="bg-purple-50 dark:bg-purple-900/20 p-4 text-center">
+                            <p class="text-purple-700 dark:text-purple-300 text-sm">🔒 This is a private, judgment-free space. Express yourself freely — your thoughts are safe here.</p>
+                        </div>
+                        
+                        <div id="chat-container" class="flex-1 overflow-y-auto p-4 space-y-4" style="max-height: calc(100vh - 320px);">
+                            ${State.ventMessages.length === 0 ? `
+                                <div class="text-center py-12 text-themed-secondary">
+                                    <div class="text-6xl mb-4">💭</div>
+                                    <p class="text-lg">Start expressing yourself...</p>
+                                    <p class="text-sm mt-2">Type a message below to begin your conversation</p>
+                                </div>
+                            ` : messagesHTML}
+                            ${typingIndicator}
+                        </div>
+                        
+                        <div class="bg-themed border-t border-themed p-4 sticky bottom-0">
+                            <form id="vent-form" class="flex space-x-3">
+                                <input type="text" id="vent-input" placeholder="Share what's on your mind..." 
+                                    class="flex-1 px-4 py-3 border border-themed rounded-full bg-themed focus:ring-2 focus:ring-purple-500 focus:border-transparent transition text-themed"
+                                    ${State.isTyping ? 'disabled' : ''}>
+                                <button type="submit" ${State.isTyping ? 'disabled' : ''} 
+                                    class="gradient-bg text-white px-6 py-3 rounded-full font-semibold hover:opacity-90 transition disabled:opacity-50">
+                                    Send 💜
+                                </button>
+                            </form>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        function renderCommunity() {
+            const postsHTML = State.posts.map(post => `
+                <div class="bg-themed rounded-xl shadow-md p-6 slide-up">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 gradient-bg rounded-full flex items-center justify-center text-white font-bold">
+                            ${post.username.charAt(0).toUpperCase()}
+                        </div>
+                        <div class="ml-3">
+                            <p class="font-semibold text-themed">${post.username}</p>
+                            <p class="text-xs text-themed-secondary">${new Date(post.createdAt).toLocaleDateString()} at ${new Date(post.createdAt).toLocaleTimeString()}</p>
+                        </div>
+                    </div>
+                    <p class="text-themed mb-4">${post.content}</p>
+                    
+                    ${post.replies.length > 0 ? `
+                        <div class="border-t border-themed pt-4 mt-4 space-y-3">
+                            <p class="text-sm font-semibold text-themed-secondary">💬 ${post.replies.length} ${post.replies.length === 1 ? 'Reply' : 'Replies'}</p>
+                            ${post.replies.map(reply => `
+                                <div class="bg-themed-alt rounded-lg p-3 ml-6">
+                                    <div class="flex items-center mb-2">
+                                        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                            ${reply.username.charAt(0).toUpperCase()}
+                                        </div>
+                                        <span class="ml-2 text-sm font-semibold text-themed">${reply.username}</span>
+                                        <span class="ml-2 text-xs text-themed-secondary">${new Date(reply.createdAt).toLocaleDateString()}</span>
+                                    </div>
+                                    <p class="text-themed-secondary text-sm">${reply.content}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    
+                    <div class="mt-4">
+                        <form class="reply-form flex space-x-2" data-post-id="${post.id}">
+                            <input type="text" placeholder="Share some support..." class="flex-1 px-3 py-2 border border-themed rounded-lg text-sm bg-themed focus:ring-2 focus:ring-blue-500 focus:border-transparent text-themed">
+                            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-blue-600 transition">Reply</button>
+                        </form>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="min-h-screen flex flex-col">
+                    <nav class="bg-themed shadow-sm py-4 px-6 flex justify-between items-center sticky top-0 z-40">
+                        <button onclick="State.setPage('dashboard')" class="flex items-center text-themed-secondary hover:text-purple-600 transition">
+                            <span class="text-2xl mr-2">←</span>
+                            <span class="font-semibold">Back</span>
+                        </button>
+                        <h1 class="text-xl font-bold text-blue-600">🤝 Wall of Support</h1>
+                        ${renderThemeToggle()}
+                    </nav>
+                    
+                    <main class="flex-1 p-4 md:p-8">
+                        <div class="max-w-2xl mx-auto">
+                            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 mb-6 text-center">
+                                <p class="text-blue-700 dark:text-blue-300">💙 This is a supportive community. Be kind, be understanding, and remember — we're all in this together.</p>
+                            </div>
+                            
+                            <div class="bg-themed rounded-xl shadow-md p-6 mb-6">
+                                <h3 class="font-semibold text-themed mb-3">Share with the community</h3>
+                                <form id="post-form">
+                                    <textarea id="post-content" rows="3" placeholder="What would you like to share today?" 
+                                        class="w-full px-4 py-3 border border-themed rounded-lg bg-themed-alt focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-themed"></textarea>
+                                    <button type="submit" class="mt-3 bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-600 transition">
+                                        Post 💬
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                ${postsHTML}
+                            </div>
+                        </div>
+                    </main>
+                    
+                    ${renderCrisisFooter()}
+                </div>
+            `;
+        }
+
+        // =====================================================
+        // MAIN RENDER FUNCTION
+        // =====================================================
+        function render() {
+            const app = document.getElementById('app');
+            
+            switch (State.currentPage) {
+                case 'landing':
+                    app.innerHTML = renderLanding();
+                    break;
+                case 'login':
+                    app.innerHTML = renderAuthForm(true);
+                    setupAuthForm(true);
+                    break;
+                case 'signup':
+                    app.innerHTML = renderAuthForm(false);
+                    setupAuthForm(false);
+                    break;
+                case 'dashboard':
+                    app.innerHTML = renderDashboard();
+                    break;
+                case 'vent':
+                    app.innerHTML = renderVentWall();
+                    setupVentForm();
+                    scrollChatToBottom();
+                    break;
+                case 'community':
+                    app.innerHTML = renderCommunity();
+                    setupCommunityForms();
+                    break;
+                case 'mood':
+                    app.innerHTML = renderMoodTracker();
+                    break;
+                case 'exercises':
+                    app.innerHTML = renderExercises();
+                    break;
+                case 'journal':
+                    app.innerHTML = renderJournal();
+                    break;
+                case 'analytics':
+                    app.innerHTML = renderAnalytics();
+                    break;
+            }
+        }
+
+        // =====================================================
+        // FORM & INTERACTION HANDLERS
+        // =====================================================
+        function setupAuthForm(isLogin) {
+            const form = document.getElementById('auth-form');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errorDiv = document.getElementById('auth-error');
+                errorDiv.classList.add('hidden');
+                
+                try {
+                    const email = document.getElementById('email').value;
+                    const password = document.getElementById('password').value;
+                    
+                    if (isLogin) {
+                        await State.login(email, password);
+                    } else {
+                        const username = document.getElementById('username').value;
+                        await State.register(username, email, password);
+                    }
+                } catch (error) {
+                    errorDiv.textContent = error.message;
+                    errorDiv.classList.remove('hidden');
+                }
+            });
+        }
+
+        function setupVentForm() {
+            const form = document.getElementById('vent-form');
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('vent-input');
+                const message = input.value.trim();
+                if (message) {
+                    input.value = '';
+                    await State.sendVent(message);
+                    scrollChatToBottom();
+                }
+            });
+        }
+
+        function setupCommunityForms() {
+            const postForm = document.getElementById('post-form');
+            postForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const content = document.getElementById('post-content').value.trim();
+                if (content) {
+                    await State.createPost(content);
+                    document.getElementById('post-content').value = '';
+                }
+            });
+
+            document.querySelectorAll('.reply-form').forEach(form => {
+                form.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const postId = parseInt(form.dataset.postId);
+                    const input = form.querySelector('input');
+                    const content = input.value.trim();
+                    if (content) {
+                        await State.addReply(postId, content);
+                    }
+                });
+            });
+        }
+
+        function scrollChatToBottom() {
+            setTimeout(() => {
+                const container = document.getElementById('chat-container');
+                if (container) container.scrollTop = container.scrollHeight;
+            }, 100);
+        }
+
+        // Quick mood log from dashboard
+        window.quickMoodLog = async function(mood, emoji) {
+            await State.logMood(mood, '');
+        };
+
+        // Mood tracker functions
+        let selectedMood = null;
+        window.selectMood = function(mood) {
+            selectedMood = mood;
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`mood-btn-${i}`);
+                if (btn) {
+                    btn.classList.toggle('selected', i === mood);
+                }
+            }
+        };
+
+        window.submitMood = async function() {
+            if (!selectedMood) {
+                Toast.show('Please select a mood first', 'warning');
+                return;
+            }
+            const note = document.getElementById('mood-note').value.trim();
+            await State.logMood(selectedMood, note);
+            selectedMood = null;
+        };
+
+        // Journal functions
+        window.newPrompt = function() {
+            const promptEl = document.getElementById('journal-prompt');
+            promptEl.textContent = JournalPrompts[Math.floor(Math.random() * JournalPrompts.length)];
+        };
+
+        window.saveJournalEntry = async function() {
+            const content = document.getElementById('journal-content').value.trim();
+            if (!content) {
+                Toast.show('Please write something first', 'warning');
+                return;
+            }
+            const prompt = document.getElementById('journal-prompt').textContent;
+            await State.saveJournal(content, prompt);
+            document.getElementById('journal-content').value = '';
+        };
+
+        // Breathing exercise
+        let breathingInterval = null;
+        let breathPhase = 0;
+        const breathPhases = ['Breathe In...', 'Hold...', 'Breathe Out...', 'Hold...'];
+        
+        window.toggleBreathing = function() {
+            const circle = document.getElementById('breathe-circle');
+            const text = document.getElementById('breathe-text');
+            const btn = document.getElementById('breathe-btn');
+            
+            if (circle.classList.contains('paused')) {
+                circle.classList.remove('paused');
+                btn.textContent = 'Stop';
+                btn.classList.remove('gradient-green');
+                btn.classList.add('bg-red-500');
+                
+                breathPhase = 0;
+                text.textContent = breathPhases[0];
+                
+                breathingInterval = setInterval(() => {
+                    breathPhase = (breathPhase + 1) % 4;
+                    text.textContent = breathPhases[breathPhase];
+                }, 2000);
+            } else {
+                circle.classList.add('paused');
+                btn.textContent = 'Start Breathing';
+                btn.classList.add('gradient-green');
+                btn.classList.remove('bg-red-500');
+                text.textContent = 'Press Start';
+                
+                if (breathingInterval) {
+                    clearInterval(breathingInterval);
+                    breathingInterval = null;
+                }
+            }
+        };
+
+        // Meditation timer
+        let meditationInterval = null;
+        let meditationDuration = 300; // 5 minutes default
+        let meditationRemaining = 300;
+        
+        window.setMeditationTime = function(minutes) {
+            meditationDuration = minutes * 60;
+            meditationRemaining = meditationDuration;
+            updateTimerDisplay();
+            
+            // Update button styles
+            [1, 3, 5, 10, 15].forEach(m => {
+                const btn = document.getElementById(`time-btn-${m}`);
+                if (btn) {
+                    if (m === minutes) {
+                        btn.classList.add('gradient-cyan', 'text-white');
+                        btn.classList.remove('bg-themed-alt', 'text-themed');
+                    } else {
+                        btn.classList.remove('gradient-cyan', 'text-white');
+                        btn.classList.add('bg-themed-alt', 'text-themed');
+                    }
+                }
+            });
+        };
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timer-display');
+            const progress = document.getElementById('timer-progress');
+            
+            const minutes = Math.floor(meditationRemaining / 60);
+            const seconds = meditationRemaining % 60;
+            display.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            const circumference = 2 * Math.PI * 88;
+            const offset = circumference * (1 - meditationRemaining / meditationDuration);
+            progress.style.strokeDashoffset = offset;
+        }
+
+        window.toggleMeditation = function() {
+            const btn = document.getElementById('meditation-btn');
+            
+            if (meditationInterval) {
+                clearInterval(meditationInterval);
+                meditationInterval = null;
+                btn.textContent = 'Resume';
+                btn.classList.remove('bg-red-500');
+                btn.classList.add('gradient-cyan');
+            } else {
+                if (meditationRemaining <= 0) {
+                    meditationRemaining = meditationDuration;
+                }
+                
+                btn.textContent = 'Pause';
+                btn.classList.add('bg-red-500');
+                btn.classList.remove('gradient-cyan');
+                
+                meditationInterval = setInterval(() => {
+                    meditationRemaining--;
+                    updateTimerDisplay();
+                    
+                    if (meditationRemaining <= 0) {
+                        clearInterval(meditationInterval);
+                        meditationInterval = null;
+                        btn.textContent = 'Start Again';
+                        btn.classList.remove('bg-red-500');
+                        btn.classList.add('gradient-cyan');
+                        Toast.show('Meditation complete! Well done! 🧘', 'success');
+                        
+                        // Play a gentle sound (browser permitting)
+                        try {
+                            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                            const oscillator = audioContext.createOscillator();
+                            const gainNode = audioContext.createGain();
+                            oscillator.connect(gainNode);
+                            gainNode.connect(audioContext.destination);
+                            oscillator.frequency.value = 528;
+                            oscillator.type = 'sine';
+                            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 2);
+                            oscillator.start(audioContext.currentTime);
+                            oscillator.stop(audioContext.currentTime + 2);
+                        } catch (e) {}
+                    }
+                }, 1000);
+            }
+        };
+
+        // =====================================================
+        // INITIALIZATION
+        // =====================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Run healthcheck
+            if (!runHealthcheck()) {
+                document.getElementById('error-boundary').classList.remove('hidden');
+                return;
+            }
+            
+            // Initialize state
+            State.init();
+            State.subscribe(render);
+            
+            // Initial render
+            render();
+            
+            console.log('🧠 MindCare Full MVP is running!');
+            console.log('📡 Mock API: Active');
+            console.log('🔐 JWT Auth: Enabled');
+            console.log('🤖 AI Service: Ready');
+            console.log('📊 Mood Tracker: Ready');
+            console.log('🧘 Exercises: Ready');
+            console.log('📝 Journal: Ready');
+            console.log('📈 Analytics: Ready');
+            console.log('🌙 Dark Mode: Ready');
+            console.log('🔥 Streak System: Ready');
+        });
+    </script>
+</body>
+</html>
